@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Peintres Célèbres</title>
+<style>
+:root{--fs:1;--bg:#0a0608;--bg2:#120d10;--card:#17101a;--gold:#c9a84c;--gold2:#e8c97a;--text:#f0e8d8;--muted:#7a6a5a;--accent:#8b3a52;--sep:rgba(201,168,76,.13)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'Georgia',serif}
+#app{position:fixed;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:column;background:var(--bg);overflow:hidden}
+.header{padding-top:calc(12px + env(safe-area-inset-top));background:var(--bg);flex-shrink:0;border-bottom:1px solid var(--sep)}
+.header-top{display:flex;align-items:center;justify-content:space-between;padding:0 14px 10px}
+.header h1{font-size:calc(17px * var(--fs));color:var(--gold);letter-spacing:.8px;font-style:italic;font-weight:normal}
+.hicons{display:flex;gap:8px}
+.ibtn{background:none;border:none;color:var(--gold);font-size:calc(20px * var(--fs));cursor:pointer;padding:4px}
+.search-wrap{position:relative;padding:0 12px 10px}
+.search-input{width:100%;background:rgba(255,255,255,.07);border:1px solid var(--sep);border-radius:10px;padding:8px 36px 8px 12px;color:var(--text);font-size:calc(13px * var(--fs));font-family:inherit;outline:none;-webkit-appearance:none}
+.search-input::placeholder{color:var(--muted)}
+.search-clear{position:absolute;right:20px;top:calc(50% - 5px);transform:translateY(-50%);background:rgba(255,255,255,.15);border:none;color:#fff;width:22px;height:22px;border-radius:50%;display:none;align-items:center;justify-content:center;font-size:calc(13px * var(--fs));cursor:pointer;line-height:1;padding:0}
+.chips-bar{display:flex;overflow-x:auto;gap:6px;padding:0 12px 10px;scrollbar-width:none;flex-shrink:0}
+.chips-bar::-webkit-scrollbar{display:none}
+.chip{flex-shrink:0;padding:5px 12px;border-radius:20px;font-size:calc(11px * var(--fs));cursor:pointer;border:1px solid var(--sep);background:none;color:var(--muted);font-family:inherit;white-space:nowrap;transition:all .18s}
+.chip.active{background:rgba(201,168,76,.15);border-color:var(--gold);color:var(--gold)}
+.main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+.section-hdr{padding:9px 14px 5px;font-size:calc(10px * var(--fs));color:var(--gold);text-transform:uppercase;letter-spacing:1.5px;background:var(--bg);position:sticky;top:0;z-index:5;border-bottom:1px solid var(--sep)}
+.prow{display:flex;align-items:center;gap:12px;padding:11px 14px;border-bottom:1px solid var(--sep);cursor:pointer;background:var(--bg);transition:background .15s}
+.prow:active{background:var(--card)}
+.row-img{width:54px;height:54px;border-radius:10px;background:#1e1020;flex-shrink:0;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center;font-size:calc(26px * var(--fs))}
+.row-img img{width:100%;height:100%;object-fit:cover;object-position:center;position:absolute;inset:0;display:none}
+.row-info{flex:1;min-width:0}
+.row-name{font-size:calc(14px * var(--fs));color:var(--text);margin-bottom:2px;font-style:italic}
+.row-dates{font-size:calc(11px * var(--fs));color:var(--muted)}
+.row-mouv{font-size:calc(10px * var(--fs));color:var(--gold);margin-top:2px}
+.row-flag{font-size:calc(18px * var(--fs));flex-shrink:0}
+.row-arr{color:var(--muted);font-size:calc(16px * var(--fs));flex-shrink:0}
+.empty{text-align:center;padding:40px 20px;color:var(--muted);font-size:calc(14px * var(--fs));font-style:italic}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:100;opacity:0;pointer-events:none;transition:opacity .25s}
+.overlay.on{opacity:1;pointer-events:all}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:101;background:var(--bg2);border-radius:20px 20px 0 0;border-top:1px solid rgba(201,168,76,.3);transform:translateY(100%);transition:transform .32s cubic-bezier(.32,.72,0,1);max-height:92vh;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
+.sheet.on{transform:translateY(0)}
+.sh-handle{width:38px;height:4px;background:rgba(255,255,255,.18);border-radius:2px;margin:10px auto 0}
+.sh-scroll{overflow-y:auto;flex:1;-webkit-overflow-scrolling:touch}
+.sh-head{padding:14px 18px 0;display:flex;justify-content:space-between;align-items:flex-start}
+.sh-title{flex:1}
+.sh-name{font-size:calc(21px * var(--fs));color:var(--gold2);font-style:italic;line-height:1.2}
+.sh-dates{font-size:calc(11px * var(--fs));color:var(--muted);letter-spacing:.8px;margin-top:2px}
+.sh-country{font-size:calc(12px * var(--fs));color:var(--text);margin-top:3px}
+.sh-tag{display:inline-block;margin-top:6px;padding:3px 10px;border-radius:20px;background:rgba(139,58,82,.3);border:1px solid rgba(139,58,82,.5);font-size:calc(10.5px * var(--fs));color:var(--gold)}
+.sh-close{background:none;border:none;color:var(--muted);font-size:calc(26px * var(--fs));cursor:pointer;padding:0 0 0 10px;line-height:1;flex-shrink:0}
+.sh-img-wrap{margin:14px 16px 0;border-radius:13px;overflow:hidden;background:#1a1020;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;position:relative}
+.sh-img-wrap img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;display:none}
+.sh-img-ph{font-size:calc(60px * var(--fs));position:relative;z-index:1}
+.sh-oeuvre-cap{margin:5px 16px 0;font-size:calc(11px * var(--fs));color:var(--gold2);text-align:center;font-style:italic}
+.sh-body{padding:14px 18px 20px}
+.slabel{font-size:calc(10px * var(--fs));color:var(--gold);text-transform:uppercase;letter-spacing:1.3px;margin-bottom:5px}
+.sbio{font-size:calc(13px * var(--fs));color:var(--text);line-height:1.65;margin-bottom:14px}
+.oeuvres-list{display:flex;flex-direction:column;gap:5px}
+.oitem{background:rgba(201,168,76,.07);border-radius:8px;padding:8px 11px;border-left:2px solid var(--gold)}
+.ot{font-size:calc(12.5px * var(--fs));color:var(--gold2);font-style:italic}
+.oy{font-size:calc(10px * var(--fs));color:var(--muted);margin-top:1px}
+.settings-panel{position:fixed;inset:0;background:var(--bg);z-index:200;display:none;flex-direction:column;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+.settings-panel.on{display:flex}
+.sett-hdr{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--sep)}
+.sett-hdr h2{font-size:calc(15px * var(--fs));color:var(--gold);font-style:italic;font-weight:normal}
+.sett-scroll{flex:1;overflow-y:auto;padding:14px;-webkit-overflow-scrolling:touch}
+.apps-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}
+.apps-grid-item{display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer}
+.apps-grid-item img{width:56px;height:56px;border-radius:13px;background:#1a1a1a}
+.apps-grid-item span{font-size:calc(9px * var(--fs));color:var(--muted);text-align:center;line-height:1.2}
+.apps-badge{display:block;margin:0 auto 8px;height:40px}
+/* Contrôle taille police */
+.fs-control{display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,.05);border-radius:12px;padding:12px 16px;margin-bottom:16px;border:1px solid var(--sep)}
+.fs-label{font-size:calc(13px * var(--fs));color:var(--text)}
+.fs-btns{display:flex;align-items:center;gap:12px}
+.fs-btn{background:rgba(201,168,76,.15);border:1px solid var(--sep);color:var(--gold);width:34px;height:34px;border-radius:8px;font-size:calc(20px * var(--fs));cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:inherit}
+.fs-val{font-size:calc(15px * var(--fs));color:var(--gold2);min-width:36px;text-align:center}
+/* iPad 6 colonnes */
+@media(min-width:768px){
+  .apps-grid{grid-template-columns:repeat(6,1fr)!important}
+  .header h1{font-size:calc(22px * var(--fs))}
+  .row-name{font-size:calc(18px * var(--fs))}
+  .row-dates{font-size:calc(14px * var(--fs))}
+  .row-mouv{font-size:calc(13px * var(--fs))}
+  .chip{font-size:calc(14px * var(--fs));padding:7px 16px}
+  .search-input{font-size:calc(16px * var(--fs))}
+  .section-hdr{font-size:calc(13px * var(--fs))}
+  .row-img{width:70px;height:70px}
+  .sh-name{font-size:calc(26px * var(--fs))}
+  .sbio{font-size:calc(16px * var(--fs))}
+  .ot{font-size:calc(15px * var(--fs))}
+  .oy{font-size:calc(12px * var(--fs))}
+}
+/* QUIZ */
+.quiz-btn-sheet{background:linear-gradient(135deg,var(--accent),#5a1a30);border:none;border-radius:10px;color:var(--gold2);font-size:calc(13px * var(--fs));padding:11px;cursor:pointer;width:100%;margin-top:10px;font-family:inherit;font-style:italic;letter-spacing:.4px}
+.quiz-overlay{position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:250;display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px;padding-top:calc(20px + env(safe-area-inset-top));padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+.quiz-overlay.on{display:flex}
+.quiz-card{background:var(--bg2);border-radius:20px;padding:20px;width:100%;max-width:420px;border:1px solid rgba(201,168,76,.2);position:relative}
+.quiz-close-btn{position:absolute;top:12px;right:14px;background:none;border:none;color:var(--muted);font-size:calc(24px * var(--fs));cursor:pointer;line-height:1}
+.quiz-progress{font-size:calc(11px * var(--fs));color:var(--muted);text-align:center;margin-bottom:10px;letter-spacing:1px}
+.quiz-img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;margin-bottom:12px;background:#1e1020;display:block}
+.quiz-q{font-size:calc(15px * var(--fs));color:var(--text);margin-bottom:14px;text-align:center;line-height:1.5;min-height:44px}
+.quiz-opts{display:flex;flex-direction:column;gap:7px}
+.quiz-opt{background:rgba(255,255,255,.05);border:1px solid rgba(201,168,76,.15);border-radius:10px;padding:11px;color:var(--text);font-size:calc(13px * var(--fs));cursor:pointer;text-align:left;font-family:inherit;transition:all .2s}
+.quiz-opt.correct{background:rgba(50,180,80,.2);border-color:#32b450;color:#7dffaa}
+.quiz-opt.wrong{background:rgba(180,50,50,.2);border-color:#b43232;color:#ff8888}
+.quiz-score-num{font-size:calc(32px * var(--fs));color:var(--gold2);text-align:center;margin:14px 0 4px;font-style:italic}
+.quiz-score-lbl{font-size:calc(13px * var(--fs));color:var(--muted);text-align:center;margin-bottom:14px}
+.quiz-next{background:var(--gold);color:var(--bg);border:none;border-radius:10px;padding:12px;font-size:calc(14px * var(--fs));cursor:pointer;width:100%;margin-top:10px;font-family:inherit;font-weight:bold}
+.quiz-replay{background:var(--accent);color:var(--gold2);border:none;border-radius:10px;padding:12px;font-size:calc(14px * var(--fs));cursor:pointer;width:100%;margin-top:8px;font-family:inherit;font-style:italic}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="header">
+    <div class="header-top">
+      <h1>🎨 Peintres Célèbres</h1>
+      <div class="hicons">
+        <button class="ibtn" id="langBtn" onclick="toggleLang()">🇬🇧</button>
+        <button class="ibtn" onclick="startQuizGlobal()">❓</button>
+        <button class="ibtn" onclick="openSettings()">⚙️</button>
+      </div>
+    </div>
+    <div class="search-wrap">
+      <input class="search-input" id="searchInput" placeholder="Rechercher un peintre…" oninput="onSearch(this)">
+      <button class="search-clear" id="clearBtn" onclick="clearSearch()">✕</button>
+    </div>
+    <div class="chips-bar" id="chipsBar"></div>
+  </div>
+  <div class="main" id="mainList"></div>
+</div>
+
+<div class="overlay" id="overlay" onclick="closeSheet()"></div>
+<div class="sheet" id="sheet">
+  <div class="sh-handle"></div>
+  <div class="sh-scroll">
+    <div class="sh-head">
+      <div class="sh-title">
+        <div class="sh-name" id="shName"></div>
+        <div class="sh-dates" id="shDates"></div>
+        <div class="sh-country" id="shCountry"></div>
+        <div class="sh-tag" id="shTag"></div>
+      </div>
+      <button class="sh-close" onclick="closeSheet()">✕</button>
+    </div>
+    <div class="sh-img-wrap" id="shImgWrap">
+      <div class="sh-img-ph" id="shImgPh"></div>
+      <img id="shImg" alt="">
+    </div>
+    <div class="sh-oeuvre-cap" id="shCap"></div>
+    <div class="sh-body">
+      <div class="slabel" id="shBioLbl"></div>
+      <div class="sbio" id="shBio"></div>
+      <div class="slabel" id="shOeuvresLbl"></div>
+      <div class="oeuvres-list" id="shOeuvres"></div>
+      <button class="quiz-btn-sheet" onclick="startQuizFromSheet()">— Quiz sur ce mouvement —</button>
+    </div>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div class="quiz-overlay" id="quizOverlay">
+  <div class="quiz-card" id="quizCard">
+    <button class="quiz-close-btn" onclick="closeQuiz()">✕</button>
+  </div>
+</div>
+
+<div class="settings-panel" id="settingsPanel">
+  <div class="sett-hdr">
+    <h2>Nos Applications</h2>
+    <button class="ibtn" onclick="closeSettings()">✕</button>
+  </div>
+  <div class="sett-scroll">
+    <p style="font-size:calc(10px * var(--fs));color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px" id="settFsTitle">Taille du texte</p>
+    <div class="fs-control">
+      <span class="fs-label" id="settFsLabel">Police</span>
+      <div class="fs-btns">
+        <button class="fs-btn" onclick="changeFontSize(-0.1)">−</button>
+        <span class="fs-val" id="fontPreview">100%</span>
+        <button class="fs-btn" onclick="changeFontSize(0.1)">＋</button>
+      </div>
+    </div>
+    <p style="font-size:calc(10px * var(--fs));color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px">Découvrez notre catalogue</p>
+    <div class="apps-grid" id="appsGrid"></div>
+    <a href="https://apps.apple.com/fr/developer/michel-garlandat/id1017896729" onclick="openExternal(event,this.href)">
+      <img class="apps-badge" src="https://tools.applemediaservices.com/api/badges/download-on-the-app-store/black/fr-fr" alt="App Store">
+    </a>
+  </div>
+</div>
+
+<script>
+var LANG = 'fr';
+var currentFilter = 'tous';
+var searchQ = '';
+var imgCache = {};
+var currentSheetId = null;
+var quizData = [], quizIdx = 0, quizScore = 0, quizAnswered = false;
+// Taille police
+var isIpad = navigator.userAgent.indexOf('iPad')>=0 || (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+var fontScale = parseFloat(localStorage.getItem("peintre_fs") || "1.0");
+if (isIpad && !localStorage.getItem("peintre_fs")) fontScale = 1.3;
+function applyFontSize() {
+  document.documentElement.style.setProperty('--fs', fontScale);
+  var el = document.getElementById('fontPreview');
+  if (el) el.textContent = Math.round(fontScale * 100) + '%';
+  localStorage.setItem('peintre_fs', fontScale);
+}
+function changeFontSize(delta) {
+  fontScale = Math.min(1.8, Math.max(0.8, Math.round((fontScale + delta) * 10) / 10));
+  applyFontSize();
+}
+var CapHttp = (window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.CapacitorHttp)
+  ? window.Capacitor.Plugins.CapacitorHttp : null;
+
+var MOUVEMENTS = {
+  impressionnisme:    {fr:'Impressionnisme',       en:'Impressionism'},
+  postimpressionnisme:{fr:'Post-Impressionnisme',  en:'Post-Impressionism'},
+  pointillisme:       {fr:'Pointillisme',          en:'Pointillism'},
+  symbolisme:         {fr:'Symbolisme',            en:'Symbolism'},
+  expressionnisme:    {fr:'Expressionnisme',       en:'Expressionism'},
+  cubisme:            {fr:'Cubisme',               en:'Cubism'},
+  abstrait:           {fr:'Art Abstrait',          en:'Abstract Art'},
+  romantisme:         {fr:'Romantisme',            en:'Romanticism'}
+};
+
+// wt: titre page Wikipedia EN (API pageimages, méthode principale)
+// wf: nom fichier Wikimedia Commons (fallback hardcodé si wt échoue)
+var PEINTRES = [
+  // IMPRESSIONNISME
+  {id:'monet',m:'impressionnisme',flag:'🇫🇷',emoji:'🌸',
+   wt:'Water_Lilies_(Monet_series)',
+   wf:'Claude_Monet_-_Water_Lilies_-_1906,_Ryerson.jpg',
+   fr:{name:'Claude Monet',dates:'1840–1926',country:'France',oeuvre:'Les Nymphéas',
+    bio:'Chef de file de l\'impressionnisme, Monet est fasciné par la lumière et ses effets sur l\'eau et la nature. Il peint la même scène à différentes heures du jour et des saisons. Son jardin de Giverny lui inspire les Nymphéas, chef-d\'œuvre ultime de sa carrière.',
+    oeuvres:[{t:'Impression, soleil levant',y:'1872'},{t:'Les Nymphéas',y:'1906–1926'},{t:'Série des Meules',y:'1890–1891'},{t:'Cathédrale de Rouen',y:'1892–1894'}]},
+   en:{name:'Claude Monet',dates:'1840–1926',country:'France',oeuvre:'Water Lilies',
+    bio:'The leading figure of Impressionism, Monet was fascinated by light and its effects on water and nature. He painted the same scene at different times of day. His Giverny garden inspired the Water Lilies, his absolute masterpiece.',
+    oeuvres:[{t:'Impression, Sunrise',y:'1872'},{t:'Water Lilies',y:'1906–1926'},{t:'Haystacks Series',y:'1890–1891'},{t:'Rouen Cathedral',y:'1892–1894'}]}},
+
+  {id:'renoir',m:'impressionnisme',flag:'🇫🇷',emoji:'💃',
+   wt:'Bal_du_moulin_de_la_Galette',
+   wf:'Pierre-Auguste_Renoir_-_Le_Moulin_de_la_Galette.jpg',
+   fr:{name:'Auguste Renoir',dates:'1841–1919',country:'France',oeuvre:'Bal du Moulin de la Galette',
+    bio:'Renoir est le peintre de la joie de vivre et de la beauté féminine. Ses toiles débordent de lumière, de couleur et d\'une sensualité chaleureuse. Ses scènes de la vie parisienne illustrent l\'insouciance de la Belle Époque.',
+    oeuvres:[{t:'Bal du Moulin de la Galette',y:'1876'},{t:'Le Déjeuner des canotiers',y:'1881'},{t:'Jeunes filles au piano',y:'1892'}]},
+   en:{name:'Auguste Renoir',dates:'1841–1919',country:'France',oeuvre:'Bal du Moulin de la Galette',
+    bio:'Renoir is the painter of joie de vivre and feminine beauty. His canvases overflow with light, color and warm sensuality. His scenes of Parisian life illustrate the carefree spirit of the Belle Époque.',
+    oeuvres:[{t:'Bal du Moulin de la Galette',y:'1876'},{t:'Luncheon of the Boating Party',y:'1881'},{t:'Young Girls at the Piano',y:'1892'}]}},
+
+  {id:'degas',m:'impressionnisme',flag:'🇫🇷',emoji:'💛',
+   wt:'La Classe de danse (Degas, Paris)',
+   wf:'Edgar_Degas_-_La_Classe_de_danse.jpg',
+   fr:{name:'Edgar Degas',dates:'1834–1917',country:'France',oeuvre:'La Classe de danse',
+    bio:'Maître du mouvement et de la lumière artificielle, Degas s\'intéresse aux danseuses de l\'Opéra, aux jockeys et aux cafés-concerts parisiens. Son regard acéré lui donne un style unique à la frontière de l\'impressionnisme et du réalisme.',
+    oeuvres:[{t:'La Classe de danse',y:'1874'},{t:'L\'Absinthe',y:'1876'},{t:'Danseuses bleues',y:'1890'}]},
+   en:{name:'Edgar Degas',dates:'1834–1917',country:'France',oeuvre:'The Dance Class',
+    bio:'Master of movement and artificial light, Degas was interested in Opera dancers, jockeys and Parisian cafés. His sharp eye gave him a unique style between Impressionism and Realism.',
+    oeuvres:[{t:'The Dance Class',y:'1874'},{t:'L\'Absinthe',y:'1876'},{t:'Blue Dancers',y:'1890'}]}},
+
+  {id:'pissarro',m:'impressionnisme',flag:'🇫🇷',emoji:'🌳',
+   wt:'Boulevard_Montmartre,_Spring_Morning',
+   wf:'The_Boulevard_Montmartre_on_a_Winter_Morning.JPG',
+   fr:{name:'Camille Pissarro',dates:'1830–1903',country:'France',oeuvre:'Boulevard Montmartre',
+    bio:'Figure centrale et mentor de l\'impressionnisme, Pissarro est le seul artiste à avoir participé aux huit expositions du groupe. Il peint avec constance la campagne normande, les marchés ruraux et les boulevards parisiens.',
+    oeuvres:[{t:'Boulevard Montmartre',y:'1897'},{t:'La Route de Versailles',y:'1870'},{t:'Femme dans un clos',y:'1887'}]},
+   en:{name:'Camille Pissarro',dates:'1830–1903',country:'France',oeuvre:'Boulevard Montmartre',
+    bio:'The central figure and mentor of Impressionism, Pissarro was the only artist to participate in all eight group exhibitions. He consistently painted the Norman countryside and Parisian boulevards.',
+    oeuvres:[{t:'Boulevard Montmartre',y:'1897'},{t:'The Road to Versailles',y:'1870'},{t:'Woman in an Orchard',y:'1887'}]}},
+
+  {id:'morisot',m:'impressionnisme',flag:'🇫🇷',emoji:'👩',
+   wt:'The_Cradle',
+   wf:'Berthe_Morisot_-_Le_Berceau.jpg',
+   fr:{name:'Berthe Morisot',dates:'1841–1895',country:'France',oeuvre:'Le Berceau',
+    bio:'Première femme à intégrer le groupe impressionniste, Berthe Morisot peint la vie intime et féminine avec une touche légère et aérée. Proche de Manet dont elle épouse le frère, elle expose à presque toutes les expositions impressionnistes.',
+    oeuvres:[{t:'Le Berceau',y:'1872'},{t:'Été',y:'1879'},{t:'La Chasse aux papillons',y:'1874'}]},
+   en:{name:'Berthe Morisot',dates:'1841–1895',country:'France',oeuvre:'The Cradle',
+    bio:'The first woman to join the Impressionist group, Berthe Morisot painted intimate feminine life with a light and airy touch. Close to Manet whose brother she married, she exhibited in almost all Impressionist exhibitions.',
+    oeuvres:[{t:'The Cradle',y:'1872'},{t:'Summer',y:'1879'},{t:'Chasing Butterflies',y:'1874'}]}},
+
+  // POST-IMPRESSIONNISME
+  {id:'vangogh',m:'postimpressionnisme',flag:'🇳🇱',emoji:'🌻',
+   wt:'The_Starry_Night',
+   wf:'Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg',
+   fr:{name:'Vincent van Gogh',dates:'1853–1890',country:'Pays-Bas',oeuvre:'La Nuit étoilée',
+    bio:'Van Gogh, génie tourmenté, révolutionne la peinture par ses coups de pinceau tourbillonnants et ses couleurs intenses chargées d\'émotion. En dix ans de carrière il crée plus de 900 peintures. Ses œuvres, refusées de son vivant, deviendront parmi les plus célèbres du monde.',
+    oeuvres:[{t:'La Nuit étoilée',y:'1889'},{t:'Les Tournesols',y:'1888'},{t:'Autoportrait à l\'oreille bandée',y:'1889'},{t:'La Chambre à Arles',y:'1888'}]},
+   en:{name:'Vincent van Gogh',dates:'1853–1890',country:'Netherlands',oeuvre:'The Starry Night',
+    bio:'The tormented genius van Gogh revolutionized painting with swirling brushstrokes and intense colors. In ten years he created over 900 paintings. His works, rejected in his lifetime, became among the most famous in the world.',
+    oeuvres:[{t:'The Starry Night',y:'1889'},{t:'Sunflowers',y:'1888'},{t:'Self-Portrait with Bandaged Ear',y:'1889'},{t:'The Bedroom at Arles',y:'1888'}]}},
+
+  {id:'gauguin',m:'postimpressionnisme',flag:'🇫🇷',emoji:'🌺',
+   wt:'Where_Do_We_Come_From%3F_What_Are_We%3F_Where_Are_We_Going%3F',
+   wf:'Paul_Gauguin_-_D\'ou_venons-nous.jpg',
+   fr:{name:'Paul Gauguin',dates:'1848–1903',country:'France',oeuvre:'D\'où venons-nous ?',
+    bio:'Gauguin quitte la civilisation occidentale pour Tahiti, cherchant un art primitif et spirituel. Ses toiles aux couleurs pures explorent l\'âme humaine et les cultures exotiques. Son influence est déterminante pour le fauvisme et l\'expressionnisme.',
+    oeuvres:[{t:'D\'où venons-nous ? Que sommes-nous ?',y:'1897'},{t:'La Vision après le sermon',y:'1888'},{t:'Femmes de Tahiti',y:'1891'}]},
+   en:{name:'Paul Gauguin',dates:'1848–1903',country:'France',oeuvre:'Where Do We Come From?',
+    bio:'Gauguin abandoned Western civilization for Tahiti, seeking a primitive and spiritual art. His canvases with pure colors explore the human soul and exotic cultures. His influence was decisive for Fauvism and Expressionism.',
+    oeuvres:[{t:'Where Do We Come From?',y:'1897'},{t:'The Vision After the Sermon',y:'1888'},{t:'Women of Tahiti',y:'1891'}]}},
+
+  {id:'cezanne',m:'postimpressionnisme',flag:'🇫🇷',emoji:'🍎',
+   wt:'The_Card_Players',
+   wf:'Paul_C%C3%A9zanne%2C_The_Card_Players%2C_1894-1895.jpg',
+   fr:{name:'Paul Cézanne',dates:'1839–1906',country:'France',oeuvre:'Les Joueurs de cartes',
+    bio:'Cézanne, le "père de la peinture moderne", cherche à restituer la solidité géométrique des objets en structurant la couleur en facettes planes. Ses recherches préfigurent directement le cubisme. Il peint inlassablement la Montagne Sainte-Victoire.',
+    oeuvres:[{t:'La Montagne Sainte-Victoire',y:'1902'},{t:'Les Joueurs de cartes',y:'1895'},{t:'Les Grandes Baigneuses',y:'1905'}]},
+   en:{name:'Paul Cézanne',dates:'1839–1906',country:'France',oeuvre:'The Card Players',
+    bio:'Cézanne, the "father of modern painting," sought to restore the geometric solidity of objects by structuring color into flat facets. His research directly prefigured Cubism. He tirelessly painted Mont Sainte-Victoire.',
+    oeuvres:[{t:'Mont Sainte-Victoire',y:'1902'},{t:'The Card Players',y:'1895'},{t:'The Large Bathers',y:'1905'}]}},
+
+  {id:'toulouse',m:'postimpressionnisme',flag:'🇫🇷',emoji:'🎪',
+   wt:'At_the_Moulin_Rouge',
+   wf:'At_the_Moulin_Rouge%2C_The_Dance_-_Henri_de_Toulouse-Lautrec.jpg',
+   fr:{name:'Toulouse-Lautrec',dates:'1864–1901',country:'France',oeuvre:'Au Moulin Rouge',
+    bio:'Peintre de la vie nocturne parisienne, Toulouse-Lautrec capture avec acuité le monde des cabarets, du Moulin Rouge et des cirques. Son style aux aplats de couleur et ses affiches révolutionnent l\'art graphique de son époque.',
+    oeuvres:[{t:'Au Moulin Rouge',y:'1895'},{t:'Jane Avril dansant',y:'1892'},{t:'La Goulue au Moulin Rouge',y:'1891'}]},
+   en:{name:'Toulouse-Lautrec',dates:'1864–1901',country:'France',oeuvre:'At the Moulin Rouge',
+    bio:'Painter of Parisian night life, Toulouse-Lautrec sharply captured the world of cabarets, the Moulin Rouge and circuses. His style with flat colors and his posters revolutionized the graphic art of his time.',
+    oeuvres:[{t:'At the Moulin Rouge',y:'1895'},{t:'Jane Avril Dancing',y:'1892'},{t:'La Goulue at the Moulin Rouge',y:'1891'}]}},
+
+  // POINTILLISME
+  {id:'seurat',m:'pointillisme',flag:'🇫🇷',emoji:'🔵',
+   wt:'A_Sunday_on_La_Grande_Jatte',
+   wf:'A_Sunday_on_La_Grande_Jatte%2C_Georges_Seurat%2C_1884.jpg',
+   fr:{name:'Georges Seurat',dates:'1859–1891',country:'France',oeuvre:'Un dimanche à la Grande Jatte',
+    bio:'Seurat crée le pointillisme, technique de petites touches de couleurs pures juxtaposées qui se mélangent optiquement. Scientifique et méticuleux, son chef-d\'œuvre Un dimanche à la Grande Jatte est un monument de la peinture mondiale.',
+    oeuvres:[{t:'Un dimanche à la Grande Jatte',y:'1886'},{t:'Le Cirque',y:'1891'},{t:'Baignade à Asnières',y:'1884'}]},
+   en:{name:'Georges Seurat',dates:'1859–1891',country:'France',oeuvre:'A Sunday on La Grande Jatte',
+    bio:'Seurat invented Pointillism, a technique of small dots of pure juxtaposed colors blending optically. Scientific and meticulous, his masterpiece A Sunday on La Grande Jatte is a monument of world painting.',
+    oeuvres:[{t:'A Sunday on La Grande Jatte',y:'1886'},{t:'The Circus',y:'1891'},{t:'Bathers at Asnières',y:'1884'}]}},
+
+  {id:'signac',m:'pointillisme',flag:'🇫🇷',emoji:'⛵',
+   wt:'Saint-Tropez,_the_Quay',
+   wf:'Paul-Signac,_Saint-Tropez,_Le_quai,_1899_-_Saint-Tropez,_musée_de_l\'Annonciade.jpg',
+   fr:{name:'Paul Signac',dates:'1863–1935',country:'France',oeuvre:'Saint-Tropez, le quai',
+    bio:'Compagnon de Seurat et théoricien du néo-impressionnisme, Signac popularise le pointillisme avec des touches plus larges. Passionné de voile, il peint principalement des ports et marines méditerranéennes avec une palette vibrante.',
+    oeuvres:[{t:'Saint-Tropez, le quai',y:'1899'},{t:'L\'Entrée du port de Marseille',y:'1911'},{t:'Portrait de Félix Fénéon',y:'1890'}]},
+   en:{name:'Paul Signac',dates:'1863–1935',country:'France',oeuvre:'Saint-Tropez, the Quay',
+    bio:'Seurat\'s companion and Neo-Impressionism theorist, Signac popularized Pointillism with larger strokes. A sailing enthusiast, he mainly painted Mediterranean ports and seascapes with a vibrant palette.',
+    oeuvres:[{t:'Saint-Tropez, the Quay',y:'1899'},{t:'Entrance to the Port of Marseille',y:'1911'},{t:'Portrait of Félix Fénéon',y:'1890'}]}},
+
+  // SYMBOLISME
+  {id:'klimt',m:'symbolisme',flag:'🇦🇹',emoji:'✨',
+   wt:'The_Kiss_(Klimt)',
+   wf:'The_Kiss_-_Gustav_Klimt_-_Google_Art_Project.jpg',
+   fr:{name:'Gustav Klimt',dates:'1862–1918',country:'Autriche',oeuvre:'Le Baiser',
+    bio:'Figure centrale de la Sécession viennoise, Klimt crée un art somptueux mêlant symbolisme, Art nouveau et feuilles d\'or. Ses portraits de femmes enveloppées de motifs décoratifs luxuriants allient sensualité et mysticisme.',
+    oeuvres:[{t:'Le Baiser',y:'1908'},{t:'Portrait d\'Adele Bloch-Bauer',y:'1907'},{t:'Judith I',y:'1901'}]},
+   en:{name:'Gustav Klimt',dates:'1862–1918',country:'Austria',oeuvre:'The Kiss',
+    bio:'Central figure of the Vienna Secession, Klimt created a sumptuous art blending Symbolism, Art Nouveau and gold leaf. His portraits of women wrapped in lush decorative patterns combine sensuality and mysticism.',
+    oeuvres:[{t:'The Kiss',y:'1908'},{t:'Portrait of Adele Bloch-Bauer',y:'1907'},{t:'Judith I',y:'1901'}]}},
+
+  {id:'moreau',m:'symbolisme',flag:'🇫🇷',emoji:'🏛️',
+   wt:'Salome_Dancing_before_Herod_(Moreau)',
+   wf:'GustaveMoreau02.jpg',
+   fr:{name:'Gustave Moreau',dates:'1826–1898',country:'France',oeuvre:'Autoportrait',
+    bio:'Maître du symbolisme français, Moreau peuple ses toiles de figures mythologiques dans des décors somptueux d\'ors et de pierreries. Son atelier parisien est aujourd\'hui le Musée Gustave Moreau.',
+    oeuvres:[{t:'Salomé dansant',y:'1876'},{t:'L\'Apparition',y:'1876'},{t:'Jupiter et Sémélé',y:'1895'}]},
+   en:{name:'Gustave Moreau',dates:'1826–1898',country:'France',oeuvre:'Salome',
+    bio:'Master of French Symbolism, Moreau populated his canvases with mythological figures in sumptuous settings of gold and precious stones. His Parisian studio is now the Musée Gustave Moreau.',
+    oeuvres:[{t:'Salome Dancing',y:'1876'},{t:'The Apparition',y:'1876'},{t:'Jupiter and Semele',y:'1895'}]}},
+
+  {id:'redon',m:'symbolisme',flag:'🇫🇷',emoji:'🌸',
+   wt:'The_Cyclops_(Redon)',
+   wf:'Odilon_Redon_-_The_Cyclops%2C_c._1914.jpg',
+   fr:{name:'Odilon Redon',dates:'1840–1916',country:'France',oeuvre:'Le Cyclope',
+    bio:'Visionnaire du symbolisme, Redon peuple son œuvre de créatures fantastiques, d\'yeux géants et de fleurs lumineuses aux couleurs irréelles. Son univers onirique préfigure le surréalisme.',
+    oeuvres:[{t:'L\'Œil-ballon',y:'1878'},{t:'Le Cyclope',y:'1914'},{t:'Bouquet de fleurs',y:'1905'}]},
+   en:{name:'Odilon Redon',dates:'1840–1916',country:'France',oeuvre:'The Cyclops',
+    bio:'A Symbolism visionary, Redon populated his work with fantastic creatures, giant eyes and luminous flowers in unreal colors. His dreamlike universe prefigured Surrealism.',
+    oeuvres:[{t:'The Eye-Balloon',y:'1878'},{t:'The Cyclops',y:'1914'},{t:'Bouquet of Flowers',y:'1905'}]}},
+
+  {id:'mucha',m:'symbolisme',flag:'🇨🇿',emoji:'🌿',
+   wt:'Gismonda_(Mucha)',
+   wf:'Alfons_Mucha_-_1894_-_Gismonda.jpg',
+   fr:{name:'Alphonse Mucha',dates:'1860–1939',country:'Tchéquie',oeuvre:'Affiche Gismonda',
+    bio:'Maître de l\'Art nouveau, Mucha révolutionne l\'affiche publicitaire avec ses compositions ornementales aux lignes sinueuses et ses femmes idéalisées. Ses affiches pour Sarah Bernhardt le rendent célèbre dans le monde entier.',
+    oeuvres:[{t:'Affiche Gismonda',y:'1894'},{t:'Les Saisons',y:'1896'},{t:'L\'Épopée slave',y:'1911–1928'}]},
+   en:{name:'Alphonse Mucha',dates:'1860–1939',country:'Czech Republic',oeuvre:'Gismonda Poster',
+    bio:'Master of Art Nouveau, Mucha revolutionized advertising posters with ornamental compositions of sinuous lines and idealized women. His posters for Sarah Bernhardt made him famous worldwide.',
+    oeuvres:[{t:'Gismonda Poster',y:'1894'},{t:'The Seasons',y:'1896'},{t:'The Slav Epic',y:'1911–1928'}]}},
+
+  // EXPRESSIONNISME
+  {id:'munch',m:'expressionnisme',flag:'🇳🇴',emoji:'😱',
+   wt:'The_Scream',
+   wf:'The_Scream_by_Edvard_Munch%2C_1893.jpg',
+   fr:{name:'Edvard Munch',dates:'1863–1944',country:'Norvège',oeuvre:'Le Cri',
+    bio:'Précurseur de l\'expressionnisme, Munch explore avec intensité l\'angoisse, la mort, la jalousie et le désir. Son chef-d\'œuvre Le Cri est l\'icône universelle de l\'anxiété moderne. Son œuvre autobiographique influence durablement tout l\'expressionnisme allemand.',
+    oeuvres:[{t:'Le Cri',y:'1893'},{t:'La Madone',y:'1894'},{t:'La Puberté',y:'1895'}]},
+   en:{name:'Edvard Munch',dates:'1863–1944',country:'Norway',oeuvre:'The Scream',
+    bio:'A precursor of Expressionism, Munch explored with searing intensity anguish, death, jealousy and desire. His masterpiece The Scream is the universal icon of modern anxiety. His autobiographical work lastingly influenced all German Expressionism.',
+    oeuvres:[{t:'The Scream',y:'1893'},{t:'Madonna',y:'1894'},{t:'Puberty',y:'1895'}]}},
+
+  {id:'kirchner',m:'expressionnisme',flag:'🇩🇪',emoji:'🏙️',
+   wt:'Street,_Berlin',
+   wf:'Ernst_Ludwig_Kirchner_-_Three_bathers_-_Google_Art_Project.jpg',
+   fr:{name:'Ernst Ludwig Kirchner',dates:'1880–1938',country:'Allemagne',oeuvre:'3 Baigneuses',
+    bio:'Fondateur du groupe expressionniste Die Brücke, Kirchner peint la vie urbaine de Berlin avec des couleurs criardes et des formes anguleuses, exprimant l\'aliénation de l\'homme moderne.',
+    oeuvres:[{t:'Rue de Berlin',y:'1913'},{t:'Autoportrait au soldat',y:'1915'},{t:'Femme au chapeau',y:'1910'}]},
+   en:{name:'Ernst Ludwig Kirchner',dates:'1880–1938',country:'Germany',oeuvre:'Street, Berlin',
+    bio:'Founder of the Expressionist group Die Brücke, Kirchner painted Berlin city life with garish colors and angular forms, expressing the alienation of modern man.',
+    oeuvres:[{t:'Street, Berlin',y:'1913'},{t:'Self-Portrait as a Soldier',y:'1915'},{t:'Woman with Hat',y:'1910'}]}},
+
+  {id:'schiele',m:'expressionnisme',flag:'🇦🇹',emoji:'🖤',
+   wt:'The_Family_(Egon_Schiele)',
+   wf:'Egon_Schiele_-_Interieur_-_6621_-_Österreichische_Galerie_Belvedere.jpg',
+   fr:{name:'Egon Schiele',dates:'1890–1918',country:'Autriche',oeuvre:'Appartement',
+    bio:'Protégé puis rival de Klimt, Schiele développe un expressionnisme cru et brutal. Ses nus torturés aux corps contorsionnés témoignent d\'une vision existentielle angoissée. Mort à 28 ans de la grippe espagnole, il laisse une œuvre intense et révolutionnaire.',
+    oeuvres:[{t:'La Famille',y:'1918'},{t:'Autoportrait à la main en joue',y:'1910'},{t:'L\'Ermite',y:'1912'}]},
+   en:{name:'Egon Schiele',dates:'1890–1918',country:'Austria',oeuvre:'The Family',
+    bio:'Klimt\'s protégé then rival, Schiele developed a raw and brutal Expressionism. His tortured nudes reveal an anguished existential vision. Dead at 28 from Spanish flu, he left an intense and revolutionary body of work.',
+    oeuvres:[{t:'The Family',y:'1918'},{t:'Self-Portrait with Cheek on Hand',y:'1910'},{t:'The Hermit',y:'1912'}]}},
+
+  // CUBISME
+  {id:'picasso',m:'cubisme',flag:'🇪🇸',emoji:'🔷',
+   wt:'Guernica_(Picasso)',
+   wf:'Guernica.jpg',
+   fr:{name:'Pablo Picasso',dates:'1881–1973',country:'Espagne',oeuvre:'Guernica',
+    bio:'L\'artiste le plus influent du XXe siècle, Picasso cofonde le cubisme avec Braque et révolutionne l\'art plusieurs fois. De sa période bleue à Guernica en passant par ses sculptures, il explore sans relâche de nouvelles formes d\'expression.',
+    oeuvres:[{t:'Les Demoiselles d\'Avignon',y:'1907'},{t:'Guernica',y:'1937'},{t:'Ma Jolie',y:'1912'},{t:'Portrait de Dora Maar',y:'1937'}]},
+   en:{name:'Pablo Picasso',dates:'1881–1973',country:'Spain',oeuvre:'Guernica',
+    bio:'The most influential artist of the 20th century, Picasso co-founded Cubism with Braque and revolutionized art several times. From his Blue Period to Guernica, he relentlessly explored new forms of expression.',
+    oeuvres:[{t:'Les Demoiselles d\'Avignon',y:'1907'},{t:'Guernica',y:'1937'},{t:'Ma Jolie',y:'1912'},{t:'Portrait of Dora Maar',y:'1937'}]}},
+
+  {id:'braque',m:'cubisme',flag:'🇫🇷',emoji:'🎸',
+   wt:'Houses_at_l\'Estaque',
+   wf:'Georges_Braque%2C_1908%2C_Maisons_%C3%A0_l%27Estaque.jpg',
+   fr:{name:'Georges Braque',dates:'1882–1963',country:'France',oeuvre:'Maisons à l\'Estaque',
+    bio:'Cofondateur du cubisme avec Picasso, Braque développe un style plus calme et méditatif. Ses natures mortes aux instruments de musique décomposées en plans géométriques témoignent d\'une recherche profonde sur l\'espace et la forme.',
+    oeuvres:[{t:'Maisons à l\'Estaque',y:'1908'},{t:'Le Violon',y:'1912'},{t:'La Guitare',y:'1910'}]},
+   en:{name:'Georges Braque',dates:'1882–1963',country:'France',oeuvre:'Houses at L\'Estaque',
+    bio:'Co-founder of Cubism with Picasso, Braque developed a calmer, more meditative style. His still lifes with musical instruments decomposed into geometric planes show deep research on space and form.',
+    oeuvres:[{t:'Houses at L\'Estaque',y:'1908'},{t:'The Violin',y:'1912'},{t:'The Guitar',y:'1910'}]}},
+
+  {id:'leger',m:'cubisme',flag:'🇫🇷',emoji:'⚙️',
+   wt:'The_Builders_(Léger)',
+   wf:'Fernand_Léger_-_Grand_parade_with_red_background_%28mosaic%29_1958_made.jpg',
+   fr:{name:'Fernand Léger',dates:'1881–1955',country:'France',oeuvre:'La grande parade',
+    bio:'Léger développe un cubisme populaire et monumental, célébrant la beauté de la machine et du travail ouvrier. Ses compositions aux formes cylindriques et ses contrastes de couleurs primaires font de lui un artiste unique entre cubisme, futurisme et art social.',
+    oeuvres:[{t:'Les Constructeurs',y:'1950'},{t:'La Femme en bleu',y:'1912'},{t:'Le Grand Déjeuner',y:'1921'}]},
+   en:{name:'Fernand Léger',dates:'1881–1955',country:'France',oeuvre:'The Builders',
+    bio:'Léger developed a popular and monumental Cubism celebrating the beauty of the machine and working-class labor. His compositions with cylindrical forms and primary color contrasts make him unique between Cubism, Futurism and social art.',
+    oeuvres:[{t:'The Builders',y:'1950'},{t:'Woman in Blue',y:'1912'},{t:'The Great Lunch',y:'1921'}]}},
+
+  {id:'delaunay',m:'cubisme',flag:'🇫🇷',emoji:'🌈',
+   wt:'Simultaneous_Windows_on_the_City',
+   wf:'Robert_Delaunay%2C_Autoportrait_1905-1906.jpg',
+   fr:{name:'Robert Delaunay',dates:'1885–1941',country:'France',oeuvre:'Autoportrait',
+    bio:'Fondateur de l\'orphisme, Delaunay pousse le cubisme vers l\'abstraction pure par la couleur. Ses disques colorés explorent les contrastes simultanés de couleur. Il influence profondément Klee et les expressionnistes allemands.',
+    oeuvres:[{t:'Fenêtres simultanées',y:'1912'},{t:'Formes circulaires',y:'1930'},{t:'La Tour Eiffel',y:'1911'}]},
+   en:{name:'Robert Delaunay',dates:'1885–1941',country:'France',oeuvre:'Simultaneous Windows',
+    bio:'Founder of Orphism, Delaunay pushed Cubism toward pure abstraction through color. His colorful discs explore simultaneous color contrasts. He deeply influenced Klee and the German Expressionists.',
+    oeuvres:[{t:'Simultaneous Windows',y:'1912'},{t:'Circular Forms',y:'1930'},{t:'The Eiffel Tower',y:'1911'}]}},
+
+  // ART ABSTRAIT
+  {id:'kandinsky',m:'abstrait',flag:'🇷🇺',emoji:'🎭',
+   wt:'Composition_VIII',
+   wf:'Vassily_Kandinsky%2C_1923_-_Composition_8%2C_huile_sur_toile%2C_140_cm_x_201_cm%2C_Mus%C3%A9e_Guggenheim%2C_New_York.jpg',
+   fr:{name:'Wassily Kandinsky',dates:'1866–1944',country:'Russie',oeuvre:'Composition VIII',
+    bio:'Père fondateur de l\'abstraction pure, Kandinsky est convaincu que la couleur et la forme expriment des émotions spirituelles sans représenter le monde réel. Ses Compositions et Improvisations sont de véritables symphonies visuelles. Il enseigne au Bauhaus.',
+    oeuvres:[{t:'Composition VIII',y:'1923'},{t:'Improvisation 28',y:'1912'},{t:'Jaune-Rouge-Bleu',y:'1925'}]},
+   en:{name:'Wassily Kandinsky',dates:'1866–1944',country:'Russia',oeuvre:'Composition VIII',
+    bio:'The founding father of pure abstraction, Kandinsky believed that color and form express spiritual emotions without representing the real world. His Compositions and Improvisations are visual symphonies. He taught at the Bauhaus.',
+    oeuvres:[{t:'Composition VIII',y:'1923'},{t:'Improvisation 28',y:'1912'},{t:'Yellow-Red-Blue',y:'1925'}]}},
+
+  {id:'mondrian',m:'abstrait',flag:'🇳🇱',emoji:'🟦',
+   wt:'Broadway_Boogie_Woogie',
+   wf:'Piet_Mondrian%2C_Broadway_Boogie_Woogie%2C_1942-43%2C_Museum_of_Modern_Art.jpg',
+   fr:{name:'Piet Mondrian',dates:'1872–1944',country:'Pays-Bas',oeuvre:'Broadway Boogie-Woogie',
+    bio:'Mondrian pousse l\'abstraction à son extrême avec le néoplasticisme : lignes noires et rectangles de couleurs primaires sur fond blanc. Sa rigueur géométrique absolue influence durablement l\'architecture, le design et la mode du XXe siècle.',
+    oeuvres:[{t:'Composition II en rouge, bleu, jaune',y:'1930'},{t:'Broadway Boogie-Woogie',y:'1943'},{t:'Composition en rouge',y:'1939'}]},
+   en:{name:'Piet Mondrian',dates:'1872–1944',country:'Netherlands',oeuvre:'Broadway Boogie-Woogie',
+    bio:'Mondrian pushed abstraction to its extreme with Neoplasticism: black lines and primary color rectangles on white. His geometric rigor lastingly influenced 20th-century architecture, design and fashion.',
+    oeuvres:[{t:'Composition II in Red, Blue, Yellow',y:'1930'},{t:'Broadway Boogie-Woogie',y:'1943'},{t:'Composition in Red',y:'1939'}]}},
+
+  {id:'rothko',m:'abstrait',flag:'🇺🇸',emoji:'🟥',
+   wt:'Mark Rothko',
+   wf:'Mark_Rothko_-_No._61_Rust_and_Blue_%28Baltimore_Museum_of_Art%29.jpg',
+   fr:{name:'Mark Rothko',dates:'1903–1970',country:'États-Unis',oeuvre:'No. 61 — Rouille et Bleu',
+    bio:'Maître de l\'expressionnisme abstrait américain, Rothko peint de grandes surfaces de couleur flottantes et lumineuses cherchant à susciter des émotions profondes et spirituelles. Ses rectangles de couleur créent une expérience presque méditationnelle.',
+    oeuvres:[{t:'No. 61 (Rouille et Bleu)',y:'1953'},{t:'Les Peintures Seagram',y:'1958'},{t:'Orange, rouge, jaune',y:'1961'}]},
+   en:{name:'Mark Rothko',dates:'1903–1970',country:'USA',oeuvre:'No. 61 — Rust and Blue',
+    bio:'Master of American Abstract Expressionism, Rothko painted large floating fields of color seeking to evoke deep spiritual emotions. His color rectangles create an almost meditative experience.',
+    oeuvres:[{t:'No. 61 (Rust and Blue)',y:'1953'},{t:'The Seagram Murals',y:'1958'},{t:'Orange, Red, Yellow',y:'1961'}]}},
+
+  {id:'pollock',m:'abstrait',flag:'🇺🇸',emoji:'💦',
+   wt:'Jackson Pollock',
+   wf:'Lavender_Mist_(Number_1).jpg',
+   fr:{name:'Jackson Pollock',dates:'1912–1956',country:'États-Unis',oeuvre:'Lavande Mist',
+    bio:'Pollock révolutionne l\'art avec son drip painting : la toile posée au sol, il projette et verse la peinture directement. Cette technique gestuelle place le geste physique au cœur de la création. Il incarne l\'artiste rebelle de l\'après-guerre américain.',
+    oeuvres:[{t:'No. 5, 1948',y:'1948'},{t:'Lavande Mist',y:'1950'},{t:'Convergence',y:'1952'}]},
+   en:{name:'Jackson Pollock',dates:'1912–1956',country:'USA',oeuvre:'Lavender Mist',
+    bio:'Pollock revolutionized art with drip painting: the canvas on the floor, he dripped and poured paint directly. This gestural technique placed the physical act at the heart of creation. He embodied the rebel artist of postwar America.',
+    oeuvres:[{t:'No. 5, 1948',y:'1948'},{t:'Lavender Mist',y:'1950'},{t:'Convergence',y:'1952'}]}},
+
+  {id:'klee',m:'abstrait',flag:'🇩🇪',emoji:'🎵',
+   wt:'Twittering_Machine',
+   wf:'Paul_Klee_-_Twittering_Machine_%281922%29.jpg',
+   fr:{name:'Paul Klee',dates:'1879–1940',country:'Allemagne/Suisse',oeuvre:'La Machine à gazouillis',
+    bio:'Artiste polymorphe inclassable, Klee mêle abstraction, symbolisme et humour poétique dans une œuvre de plus de 9000 pièces. Professeur au Bauhaus, chacune de ses œuvres est un monde en miniature.',
+    oeuvres:[{t:'La Machine à gazouillis',y:'1922'},{t:'Poisson magique',y:'1925'},{t:'Ad Parnassum',y:'1932'}]},
+   en:{name:'Paul Klee',dates:'1879–1940',country:'Germany/Switzerland',oeuvre:'Twittering Machine',
+    bio:'An unclassifiable polymorphic artist, Klee blended abstraction, symbolism and poetic humor in over 9000 works. A Bauhaus professor, each of his works is a miniature world.',
+    oeuvres:[{t:'Twittering Machine',y:'1922'},{t:'Magic Fish',y:'1925'},{t:'Ad Parnassum',y:'1932'}]}},
+
+  // ROMANTISME
+  {id:'delacroix',m:'romantisme',flag:'🇫🇷',emoji:'🗽',
+   wt:'Liberty_Leading_the_People',
+   wf:'Eug%C3%A8ne_Delacroix_-_La_libert%C3%A9_guidant_le_peuple.jpg',
+   fr:{name:'Eugène Delacroix',dates:'1798–1863',country:'France',oeuvre:'La Liberté guidant le peuple',
+    bio:'Chef de file du romantisme français, Delacroix révolutionne la peinture par ses compositions dynamiques et ses couleurs vibrantes. La Liberté guidant le peuple est devenu l\'emblème de la République française. Il influence profondément les impressionnistes.',
+    oeuvres:[{t:'La Liberté guidant le peuple',y:'1830'},{t:'La Mort de Sardanapale',y:'1827'},{t:'Les Femmes d\'Alger',y:'1834'}]},
+   en:{name:'Eugène Delacroix',dates:'1798–1863',country:'France',oeuvre:'Liberty Leading the People',
+    bio:'The leader of French Romanticism, Delacroix revolutionized painting with dynamic compositions and vibrant colors. Liberty Leading the People became the emblem of the French Republic. He deeply influenced the Impressionists.',
+    oeuvres:[{t:'Liberty Leading the People',y:'1830'},{t:'The Death of Sardanapalus',y:'1827'},{t:'Women of Algiers',y:'1834'}]}},
+
+  {id:'friedrich',m:'romantisme',flag:'🇩🇪',emoji:'⛰️',
+   wt:'Wanderer_above_the_Sea_of_Fog',
+   wf:'Caspar_David_Friedrich_-_Wanderer_above_the_sea_of_fog.jpg',
+   fr:{name:'Caspar David Friedrich',dates:'1774–1840',country:'Allemagne',oeuvre:'Le Voyageur au-dessus de la mer de nuages',
+    bio:'Maître du romantisme allemand, Friedrich crée des paysages empreints d\'une profonde mélancolie et d\'une spiritualité panthéiste. Ses figures solitaires de dos contemplant la nature infinie sont devenues des icônes universelles.',
+    oeuvres:[{t:'Le Voyageur au-dessus de la mer de nuages',y:'1818'},{t:'La Mer de glace',y:'1824'},{t:'Abbaye dans un bois de chênes',y:'1810'}]},
+   en:{name:'Caspar David Friedrich',dates:'1774–1840',country:'Germany',oeuvre:'Wanderer above the Sea of Fog',
+    bio:'Master of German Romanticism, Friedrich created landscapes imbued with deep melancholy and pantheistic spirituality. His solitary figures contemplating infinite nature have become universal icons.',
+    oeuvres:[{t:'Wanderer above the Sea of Fog',y:'1818'},{t:'The Sea of Ice',y:'1824'},{t:'Abbey in the Oakwood',y:'1810'}]}},
+
+  {id:'turner',m:'romantisme',flag:'🇬🇧',emoji:'🌊',
+   wt:'The_Fighting_Temeraire',
+   wf:'Turner%2C_J._M._W._-_The_Fighting_Temeraire_tugged_to_her_last_berth_to_be_broken_up%2C_1838.jpg',
+   fr:{name:'J.M.W. Turner',dates:'1775–1851',country:'Angleterre',oeuvre:'Le Fighting Téméraire',
+    bio:'Le plus grand peintre romantique britannique, Turner est fasciné par les forces de la nature : tempêtes, naufrages, incendies et lumières dorées. Ses œuvres tardives dissoutes dans la lumière annoncent directement l\'impressionnisme et l\'abstraction.',
+    oeuvres:[{t:'Le Fighting Téméraire',y:'1839'},{t:'La Tempête de neige',y:'1842'},{t:'Pluie, vapeur et vitesse',y:'1844'}]},
+   en:{name:'J.M.W. Turner',dates:'1775–1851',country:'England',oeuvre:'The Fighting Temeraire',
+    bio:'The greatest British Romantic painter, Turner was fascinated by the forces of nature: storms, shipwrecks, fires and golden light. His late works dissolved in light directly anticipated Impressionism and abstraction.',
+    oeuvres:[{t:'The Fighting Temeraire',y:'1839'},{t:'Snow Storm',y:'1842'},{t:'Rain, Steam, and Speed',y:'1844'}]}},
+
+  {id:'gericault',m:'romantisme',flag:'🇫🇷',emoji:'⚓',
+   wt:'The_Raft_of_the_Medusa',
+   wf:'JEAN_LOUIS_TH%C3%89ODORE_G%C3%89RICAULT_-_La_Balsa_de_la_Medusa_%28Louvre%2C_1818-19%29.jpg',
+   fr:{name:'Théodore Géricault',dates:'1791–1824',country:'France',oeuvre:'Le Radeau de la Méduse',
+    bio:'Géricault incarne le romantisme dramatique avec son chef-d\'œuvre Le Radeau de la Méduse, qui scandalise le Salon de 1819. Sa mort prématurée à 32 ans prive la peinture française d\'un génie incomparable.',
+    oeuvres:[{t:'Le Radeau de la Méduse',y:'1819'},{t:'L\'Officier de chasseurs',y:'1812'},{t:'Le Derby d\'Epsom',y:'1821'}]},
+   en:{name:'Théodore Géricault',dates:'1791–1824',country:'France',oeuvre:'The Raft of the Medusa',
+    bio:'Géricault embodies dramatic Romanticism with his masterpiece The Raft of the Medusa, which scandalized the 1819 Salon. His premature death at 32 deprived French painting of an incomparable genius.',
+    oeuvres:[{t:'The Raft of the Medusa',y:'1819'},{t:'Officer of the Chasseurs',y:'1812'},{t:'The Derby at Epsom',y:'1821'}]}},
+];
+
+// ─── STATE ────────────────────────────────────────────────────────────────────
+var currentFilter = 'tous';
+var searchQ = '';
+var imgCache = {};
+var CapHttp = (window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.CapacitorHttp)
+  ? window.Capacitor.Plugins.CapacitorHttp : null;
+
+// ─── LANG ─────────────────────────────────────────────────────────────────────
+function toggleLang() {
+  LANG = LANG==='fr'?'en':'fr';
+  document.getElementById('langBtn').textContent = LANG==='fr'?'🇬🇧':'🇫🇷';
+  document.getElementById('searchInput').placeholder = LANG==='fr'?'Rechercher un peintre…':'Search a painter…';
+  renderChips(); renderList();
+}
+
+// ─── CHIPS ────────────────────────────────────────────────────────────────────
+function renderChips() {
+  var bar = document.getElementById('chipsBar');
+  bar.innerHTML = '';
+  var all = [{id:'tous',fr:'Tous',en:'All'}];
+  Object.keys(MOUVEMENTS).forEach(function(k){ all.push({id:k,fr:MOUVEMENTS[k].fr,en:MOUVEMENTS[k].en}); });
+  all.forEach(function(c) {
+    var b = document.createElement('button');
+    b.className = 'chip'+(c.id===currentFilter?' active':'');
+    b.textContent = c[LANG];
+    b.onclick = (function(id){ return function(){ currentFilter=id; renderChips(); renderList(); }; })(c.id);
+    bar.appendChild(b);
+  });
+}
+
+// ─── SEARCH ───────────────────────────────────────────────────────────────────
+function onSearch(inp) {
+  searchQ = inp.value.trim().toLowerCase();
+  document.getElementById('clearBtn').style.display = searchQ?'flex':'none';
+  renderList();
+}
+function clearSearch() {
+  searchQ=''; document.getElementById('searchInput').value='';
+  document.getElementById('clearBtn').style.display='none';
+  renderList();
+}
+
+// ─── LIST ─────────────────────────────────────────────────────────────────────
+function renderList() {
+  var el = document.getElementById('mainList');
+  el.innerHTML = '';
+  var filtered = PEINTRES.filter(function(p) {
+    if (currentFilter!=='tous' && p.m!==currentFilter) return false;
+    if (searchQ) {
+      var d=p[LANG];
+      return d.name.toLowerCase().indexOf(searchQ)>=0 ||
+        MOUVEMENTS[p.m][LANG].toLowerCase().indexOf(searchQ)>=0;
+    }
+    return true;
+  });
+  if (!filtered.length) {
+    el.innerHTML='<div class="empty">'+(LANG==='fr'?'Aucun résultat':'No results')+'</div>';
+    return;
+  }
+  if (currentFilter==='tous' && !searchQ) {
+    var groups={}, order=[];
+    filtered.forEach(function(p){ if(!groups[p.m]){groups[p.m]=[];order.push(p.m);} groups[p.m].push(p); });
+    order.forEach(function(mId) {
+      var h=document.createElement('div'); h.className='section-hdr';
+      h.textContent=MOUVEMENTS[mId][LANG]; el.appendChild(h);
+      groups[mId].forEach(function(p){ el.appendChild(makeRow(p)); loadImg(p); });
+    });
+  } else {
+    filtered.forEach(function(p){ el.appendChild(makeRow(p)); loadImg(p); });
+  }
+}
+
+function makeRow(p) {
+  var d=p[LANG];
+  var cached=imgCache[p.id];
+  var imgStyle=cached?'display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center':'display:none';
+  var emojiStyle=cached?'display:none':'';
+  var row=document.createElement('div'); row.className='prow';
+  row.innerHTML=
+    '<div class="row-img" id="ri_'+p.id+'" style="font-size:'+(cached?'0':'')+'">'+
+      '<span style="'+emojiStyle+'">'+p.emoji+'</span>'+
+      '<img id="rimg_'+p.id+'" src="'+(cached||'')+'" style="'+imgStyle+'" alt=""></div>'+
+    '<div class="row-info">'+
+      '<div class="row-name">'+d.name+'</div>'+
+      '<div class="row-dates">'+d.dates+'</div>'+
+      '<div class="row-mouv">'+MOUVEMENTS[p.m][LANG]+'</div>'+
+    '</div>'+
+    '<span class="row-flag">'+p.flag+'</span>'+
+    '<span class="row-arr">›</span>';
+  row.onclick=(function(id){return function(){openSheet(id);};})(p.id);
+  return row;
+}
+
+// ─── IMAGE LOADING ────────────────────────────────────────────────────────────
+// Méthode : 1) API Wikipedia avec wt: → thumbnail.source  2) fallback wf: Commons direct
+function loadImg(p) {
+  if (imgCache[p.id]) { applyImg(p.id, imgCache[p.id]); return; }
+  if (!CapHttp) return;
+  var apiUrl = 'https://en.wikipedia.org/w/api.php?action=query&titles='
+    +encodeURIComponent(p.wt)+'&prop=pageimages&pithumbsize=400&format=json';
+  CapHttp.get({url:apiUrl}).then(function(r){
+    var data=r.data;
+    if(typeof data==='string') try{data=JSON.parse(data);}catch(e){}
+    var pages=data&&data.query&&data.query.pages;
+    var page=pages&&Object.values(pages)[0];
+    var src=page&&page.thumbnail&&page.thumbnail.source;
+    if(src) return fetchBase64(p, src);
+    // Fallback wf:
+    var wfUrl=buildWfUrl(p.wf);
+    return fetchBase64(p, wfUrl);
+  }).catch(function(){
+    if(!p.wf) return;
+    var wfUrl=buildWfUrl(p.wf);
+    fetchBase64(p, wfUrl);
+  });
+}
+
+function buildWfUrl(wf) {
+  var decoded = wf;
+  try { decoded = decodeURIComponent(wf.replace(/\+/g,' ')); } catch(e){}
+  return 'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(decoded)+'?width=400';
+}
+function fetchBase64(p, src) {
+  return CapHttp.get({url:src, responseType:'arraybuffer'}).then(function(r2){
+    var b64='data:image/jpeg;base64,'+r2.data;
+    imgCache[p.id]=b64;
+    applyImg(p.id, b64);
+  }).catch(function(){});
+}
+
+function applyImg(id, src) {
+  var img=document.getElementById('rimg_'+id);
+  if(img){img.src=src;img.style.display='block';}
+  var ri=document.getElementById('ri_'+id);
+  if(ri) ri.style.fontSize='0';
+  var si=document.getElementById('shImg');
+  if(si&&si.dataset.pid===id){si.src=src;si.style.display='block';document.getElementById('shImgPh').style.display='none';}
+  var qi=document.getElementById('quizImgEl');
+  if(qi&&qi.dataset.pid===id){qi.src=src;qi.style.display='block';}
+}
+
+// ─── SHEET ────────────────────────────────────────────────────────────────────
+function openSheet(id) {
+  currentSheetId = id;
+  var p=PEINTRES.filter(function(x){return x.id===id;})[0];
+  var d=p[LANG], m=MOUVEMENTS[p.m];
+  document.getElementById('shName').textContent=d.name;
+  document.getElementById('shDates').textContent=d.dates;
+  document.getElementById('shCountry').textContent=p.flag+' '+d.country;
+  document.getElementById('shTag').textContent=m[LANG];
+  document.getElementById('shBioLbl').textContent=LANG==='fr'?'Biographie':'Biography';
+  document.getElementById('shBio').textContent=d.bio;
+  document.getElementById('shOeuvresLbl').textContent=LANG==='fr'?'Œuvres majeures':'Major Works';
+  document.getElementById('shCap').textContent=d.oeuvre;
+  document.getElementById('shImgPh').textContent=p.emoji;
+  var si=document.getElementById('shImg');
+  si.dataset.pid=id; si.style.display='none';
+  document.getElementById('shImgPh').style.display='flex';
+  if(imgCache[id]){si.src=imgCache[id];si.style.display='block';document.getElementById('shImgPh').style.display='none';}
+  else loadImg(p);
+  var ol=document.getElementById('shOeuvres'); ol.innerHTML='';
+  d.oeuvres.forEach(function(o){
+    var div=document.createElement('div'); div.className='oitem';
+    div.innerHTML='<div class="ot">'+o.t+'</div><div class="oy">'+o.y+'</div>';
+    ol.appendChild(div);
+  });
+  document.getElementById('overlay').classList.add('on');
+  document.getElementById('sheet').classList.add('on');
+  document.getElementById('sheet').querySelector('.sh-scroll').scrollTop=0;
+}
+function closeSheet(){
+  document.getElementById('overlay').classList.remove('on');
+  document.getElementById('sheet').classList.remove('on');
+}
+
+// ─── QUIZ ─────────────────────────────────────────────────────────────────────
+function startQuizGlobal() {
+  buildAndStartQuiz(PEINTRES);
+}
+function startQuizFromSheet() {
+  var p = PEINTRES.filter(function(x){ return x.id===currentSheetId; })[0];
+  var pool = PEINTRES.filter(function(x){ return x.m===p.m; });
+  if (pool.length < 2) pool = PEINTRES;
+  closeSheet();
+  buildAndStartQuiz(pool);
+}
+function buildAndStartQuiz(pool) {
+  var shuffled = pool.slice().sort(function(){ return Math.random()-.5; });
+  quizData = [];
+  shuffled.slice(0, Math.min(6, shuffled.length)).forEach(function(p) {
+    var d = p[LANG];
+    var correct = d.oeuvre;
+    var others = PEINTRES.filter(function(x){ return x.id!==p.id; })
+      .sort(function(){ return Math.random()-.5; })
+      .slice(0,3).map(function(x){ return x[LANG].oeuvre; });
+    var options = [correct].concat(others).sort(function(){ return Math.random()-.5; });
+    quizData.push({pid:p.id, name:d.name, correct:correct, options:options});
+  });
+  quizIdx = 0; quizScore = 0; quizAnswered = false;
+  document.getElementById('quizOverlay').classList.add('on');
+  renderQuizQ();
+}
+function closeQuiz() {
+  document.getElementById('quizOverlay').classList.remove('on');
+}
+function renderQuizQ() {
+  var card = document.getElementById('quizCard');
+  if (quizIdx >= quizData.length) {
+    var pct = Math.round(quizScore/quizData.length*100);
+    var medal = pct===100?'🏆':pct>=70?'🥇':pct>=50?'🥈':'🥉';
+    card.innerHTML =
+      '<button class="quiz-close-btn" onclick="closeQuiz()">✕</button>'+
+      '<div class="quiz-progress">'+(LANG==='fr'?'Quiz terminé !':'Quiz complete!')+'</div>'+
+      '<div class="quiz-score-num">'+medal+' '+quizScore+'/'+quizData.length+'</div>'+
+      '<div class="quiz-score-lbl">'+(LANG==='fr'?'bonne(s) réponse(s)':'correct answer(s)')+'</div>'+
+      '<button class="quiz-next" onclick="closeQuiz()">'+(LANG==='fr'?'Fermer':'Close')+'</button>'+
+      '<button class="quiz-replay" onclick="startQuizGlobal()">'+(LANG==='fr'?'Rejouer':'Play again')+'</button>';
+    return;
+  }
+  var q = quizData[quizIdx];
+  var p = PEINTRES.filter(function(x){ return x.id===q.pid; })[0];
+  var imgSrc = imgCache[q.pid]||'';
+  var imgHtml = imgSrc
+    ? '<img id="quizImgEl" data-pid="'+q.pid+'" class="quiz-img" src="'+imgSrc+'" alt="">'
+    : '<img id="quizImgEl" data-pid="'+q.pid+'" class="quiz-img" style="display:none" alt="">';
+  var question = LANG==='fr'
+    ? 'Quelle est l\'œuvre emblématique de <b>'+q.name+'</b>&nbsp;?'
+    : 'What is the iconic work of <b>'+q.name+'</b>?';
+  var optsHtml = q.options.map(function(o){
+    var safe=o.replace(/&/g,'&amp;').replace(/"/g,'&quot;');
+    return '<button class="quiz-opt" data-val="'+safe+'" onclick="answerQuiz(this)">'+o+'</button>';
+  }).join('');
+  card.innerHTML =
+    '<button class="quiz-close-btn" onclick="closeQuiz()">✕</button>'+
+    '<div class="quiz-progress">Question '+(quizIdx+1)+'/'+quizData.length+'</div>'+
+    imgHtml+
+    '<div class="quiz-q">'+question+'</div>'+
+    '<div class="quiz-opts">'+optsHtml+'</div>';
+  quizAnswered = false;
+  if (!imgSrc) loadImg(p);
+}
+function answerQuiz(btn) {
+  if (quizAnswered) return;
+  quizAnswered = true;
+  var chosen = btn.getAttribute('data-val');
+  var correct = quizData[quizIdx].correct;
+  document.querySelectorAll('.quiz-opt').forEach(function(b){
+    b.disabled=true;
+    if(b.getAttribute('data-val')===correct) b.classList.add('correct');
+  });
+  if (chosen===correct){ quizScore++; btn.classList.add('correct'); }
+  else btn.classList.add('wrong');
+  var next=document.createElement('button');
+  next.className='quiz-next';
+  next.textContent = quizIdx+1>=quizData.length
+    ? (LANG==='fr'?'Voir le score':'See score')
+    : (LANG==='fr'?'Question suivante →':'Next →');
+  next.onclick=function(){ quizIdx++; renderQuizQ(); };
+  document.getElementById('quizCard').appendChild(next);
+}
+
+// ─── SETTINGS ─────────────────────────────────────────────────────────────────
+var APPS=[
+  {id:'6767810270',name:'Iles du Monde'},
+  {id:'6768003416',name:'Explorateurs du Monde'},
+  {id:'6767492967',name:'Institutions Mondiales'},
+  {id:'6767135193',name:'Auteurs de BD'},
+  {id:'6766260978',name:'Histoire Informatique'},
+  {id:'6766261703',name:'Histoire Micro-informatique'},
+  {id:6763507194,name:'Hotels RoofTop'},{id:6762618424,name:'Ponts du Monde'},
+  {id:6763076110,name:'Paquebots'},{id:6763069304,name:'Avions de Légende'},
+  {id:6763071567,name:'Voitures'},{id:6762077646,name:'Flip Board'},
+  {id:6762632868,name:'Trains'},{id:6762823383,name:'Châteaux Loire'},
+  {id:6762598304,name:'Mers & Océans'},{id:6762594201,name:'Détroits'},
+  {id:6762558969,name:'ColorCode'},{id:6762552826,name:'Lexigo'},
+  {id:6762542395,name:'Conquêtes'},{id:6762522136,name:'Dynasties Ch.'},
+  {id:6762452564,name:'Dynasties Ru.'},{id:6762370541,name:'États-Unis'},
+  {id:6762091681,name:'Bataille Nav.'},{id:6762098486,name:'Familles Roy.'},
+  {id:6762263227,name:'Leaders Eu.'},{id:6762346365,name:'Pays UE'},
+  {id:6762256169,name:'Présidents US'},{id:6762076518,name:'Dames'},
+  {id:6761993002,name:'Comédie Fr.'},{id:6761769529,name:'Institut Fr.'},
+  {id:6761324444,name:'Présidents Fr.'},{id:6761709149,name:'Saint-Denis'},
+  {id:6761685637,name:'Arbres Fr.'},{id:6761363063,name:'Sénat Paris'},
+  {id:6761656628,name:'Compositeurs'},{id:6761374601,name:'Maréchaux'},
+  {id:6761322546,name:'Rois de Fr.'},{id:6761361079,name:'Assemblée'},
+  {id:6761335268,name:'Panthéon'},{id:1483084001,name:'Belote Calc'},
+  {id:6760751055,name:'Cimetières'},{id:1481989301,name:'Tarots Calc'},
+  {id:6761334922,name:'Académie Fr.'},{id:6761293938,name:'Scènes Paris'},
+  {id:6761271324,name:'MediSafe'},{id:6760617965,name:'MesRestaurants'},
+  {id:6760126279,name:'Cave Manager'},{id:6760890465,name:'Musées Paris'},
+  {id:6760929391,name:'Théâtres Paris'},{id:6759219383,name:'Frigo Manager'},
+  {id:1475884625,name:'Toi ou Moi'},{id:6761421276,name:'Capitales Eu.'},
+  {id:6762006105,name:'Iconic Covers'}
+];
+function openSettings(){document.getElementById('settingsPanel').classList.add('on');renderSettings();}
+function closeSettings(){document.getElementById('settingsPanel').classList.remove('on');}
+function renderSettings(){
+  var grid=document.getElementById('appsGrid');
+  if(grid.childElementCount>0) return;
+  APPS.forEach(function(app){
+    var item=document.createElement('div'); item.className='apps-grid-item';
+    item.onclick=(function(id){return function(){openExternal(null,'https://apps.apple.com/app/id'+id);};})(app.id);
+    var img=document.createElement('img'); img.width=56; img.height=56;
+    var span=document.createElement('span'); span.textContent=app.name;
+    item.appendChild(img); item.appendChild(span); grid.appendChild(item);
+    var cb='itcb'+app.id;
+    window[cb]=(function(i){return function(d){if(d.results&&d.results[0])i.src=d.results[0].artworkUrl60;};})(img);
+    var s=document.createElement('script');
+    s.src='https://itunes.apple.com/lookup?id='+app.id+'&callback='+cb;
+    document.body.appendChild(s);
+  });
+}
+function openExternal(e,url){
+  if(e) e.preventDefault();
+  if(window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Browser)
+    window.Capacitor.Plugins.Browser.open({url:url});
+  else window.open(url,'_system');
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+applyFontSize();
+renderChips();
+renderList();
+</script>
+</body>
+</html>
